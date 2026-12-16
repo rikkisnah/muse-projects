@@ -23,7 +23,7 @@ python hello_world.py
 
 ```
 Hello, world! I am MuseGadget-XXXXXX, an AIPI Lite on firmware 1.0.4.
-  battery 100%  wifi connecting  paired yes  muse Offline
+  battery 100%  wifi connected  paired yes  muse Connected
 ```
 
 Options:
@@ -34,11 +34,10 @@ Options:
 | `--json` | Print the device's full reply (network name and credentials hidden) |
 | `--port /dev/cu.usbmodem101` | Use this port instead of auto-detecting |
 
-## Why the first line says "Offline"
+## Watching it start up
 
-Opening the serial port restarts the device, so the first answer always
-comes from a device that has only just booted. Use `--watch` to see it come
-up; on a working setup it reaches Muse in about 15 seconds:
+`--watch` is useful right after the device is switched on or restarted. It
+joins Wi-Fi within a few seconds and reaches Muse in about 15:
 
 ```
   +  3s  battery 100%  wifi connected  paired yes  muse Can't connect
@@ -74,6 +73,20 @@ The reply looks like this (shortened):
 }
 ```
 
+### Opening the port without restarting the device
+
+The board's reset circuit is wired to the serial port's control lines (DTR
+and RTS), which is how flashing tools restart it. A careless program restarts
+it too. `open_link()` avoids that in two ways:
+
+- It opens the port with the control lines at their defaults. Forcing both
+  off, which looks like the careful thing to do, restarts the device.
+- It clears the `HUPCL` flag so the operating system does not drop DTR when
+  the port is closed. That drop also restarts the device.
+
+The SDK's own tools do the same; see `_keep_lines_on_close` in
+[`chat.py`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/tools/muse/chat.py).
+
 The command set is documented in the firmware's
 [serial contract](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/docs/FIRMWARE_CONTRACT.md).
 
@@ -90,3 +103,4 @@ The command set is documented in the firmware's
 - Print a warning when the battery is below 20%.
 - Make `--watch` stop by itself as soon as Muse says `Connected`.
 - Send `>tts?` and print the text-to-speech settings.
+- Go on to [02 · Chat with Muse](../02-chat-with-muse/).

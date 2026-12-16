@@ -1,66 +1,279 @@
 # CONTEXT.md
 
-Background for anyone (human or agent) picking up this repo.
+The knowledge base for this repo: what the device is, how to talk to it, how
+to build firmware for it, and where each fact comes from. Every section ends
+with its public sources. Anything marked **observed** was measured on a real
+device on 2026-12-16 rather than read in documentation.
 
-## The device
+## 1. The device
 
-- **Product:** AIPI Lite EVO. Reports itself as board `AIPI Lite`.
-- **Chip:** ESP32-S3, 16 MB flash, PSRAM present.
-- **Peripherals:** 128x128 TFT, one MEMS microphone, one speaker (ES8311
-  codec), two buttons (power, and right button = push-to-talk), USB-C.
-- **Radio:** 2.4 GHz Wi-Fi and Bluetooth LE.
-- **Firmware:** Muse Gadgets firmware (AIPI's fork), version `1.0.4` as of
-  2026-12-16. This replaced the stock AIPI/XDC system.
-- **Name:** `MuseGadget-XXXXXX`, where the six characters are unique to each
-  device (this is also its Bluetooth name).
+- **Product:** AIPI Lite EVO, sold as an AI character device. The firmware
+  calls the board `AIPI Lite`; the Lite and the Lite EVO run the same build.
+- **Chip:** ESP32-S3R8 (QFN56, revision v0.2 **observed**), 8 MB octal PSRAM,
+  16 MB quad-SPI flash.
+- **Screen:** 128 x 128 TFT, no touch.
+- **Audio:** one MEMS microphone, one 4 Ω 2 W speaker, ES8311 codec, 16 kHz.
+- **Buttons:** two. The bottom-right one is push-to-talk; the other opens a
+  two-button menu.
+- **Radio:** 2.4 GHz Wi-Fi (b/g/n) and Bluetooth LE.
+- **Power:** USB-C and a battery.
+- **Name:** `MuseGadget-XXXXXX`. The six characters are the end of the
+  chip's hardware address; it is also the Bluetooth name.
 
-## How it connects to the Mac
+Sources:
+[product page](https://aipi.com/products/aipi-lite-evo) ·
+[overview and specifications](https://aipi.com/pages/aipi-lite-evo) ·
+[board settings in the SDK](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/devices/sdkconfig.muse-aipi)
 
-- USB shows up as Espressif **"USB JTAG/serial debug unit"**, vendor ID
-  `0x303a`, product ID `0x1001`.
-- Serial port: `/dev/cu.usbmodem101` (the number can change with the USB
-  port used). 115200 baud works.
-- The port carries the firmware log and accepts console commands.
-- **Opening the port restarts the device.** After a restart it joins Wi-Fi in
-  about 3 seconds and reaches Muse in about 15.
+## 2. Two firmwares
 
-## Serial console
+| | Original AIPI system | Muse Gadgets firmware |
+|---|---|---|
+| Made by | AIPI | Meta's open-source SDK, packaged by AIPI |
+| Set up through | AIPI's XDC character platform | The Muse phone app |
+| Source available | No | Yes (Apache 2.0) |
+| Used in this repo | No | Yes |
 
-Lines starting with `>` are commands; replies start with `@`.
+- Installing Muse replaces the original system. It is done in Chrome or Edge
+  from AIPI's installer page and needs an SDK token.
+- It is reversible: AIPI's restore page puts back either a backup file or a
+  fresh AIPI system.
+- AIPI states that installing from their page does not void the hardware
+  warranty. The SDK's own README warns that custom firmware can brick boards.
+- AIPI's Muse build is available in the US and Canada only.
+- Version **observed** from AIPI's installer: `1.0.4`. Builds you make
+  yourself report `999.0.0`.
 
-| Command | Effect | Safe? |
-|---------|--------|-------|
-| `>status` | Replies `@status {json}` with board, firmware, battery, Wi-Fi, pairing, link state | Yes, read-only |
-| `>tts?` | Replies `@tts {json}` with text-to-speech settings | Yes, read-only |
-| `>tts.url=`, `>tts.key=`, `>tts.model=`, `>tts.voice=`, `>tts.clear` | Change text-to-speech settings | Changes the device |
-| `>sdk.token=mgst_…` | Stores a new SDK token and restarts | Changes the device |
+Sources:
+[Muse on AIPI](https://muse.aipi.com/) ·
+[install guide](https://muse.aipi.com/guide.html) ·
+[restore page](https://muse.aipi.com/restore.html) ·
+[AIPI's fork of the SDK](https://github.com/aipi-cloud/muse-gadget-sdk)
 
-There is no documented command to show text on the screen or to speak a
-chosen phrase. Only `>status` has been tested here.
+## 3. What "the SDK" is
 
-## What "SDK" means for this device
+There are three things people call the Muse SDK. Only the first two matter
+for this device.
 
-- The Muse Gadgets SDK is **C on ESP-IDF v6.0.1**, plus a Python package
-  (`musegadget`) that is for **Linux gadgets such as a Raspberry Pi**, not for
-  driving this device from a Mac.
-- Custom behaviour on the device (new commands, drawing on the display) means
-  building firmware: in the SDK's `esp32` directory,
-  `tools/muse/board.sh build aipi`.
-- SDK tokens come from `https://gadgets.muse.ai/settings/sdk-tokens`.
-- Pairing is done in the Muse phone app (Settings > Devices, Developer mode).
+1. **ESP32 Device SDK.** The firmware source, in C and C++ on ESP-IDF v6.0.1.
+   This is what runs on the device. AIPI's fork adds the 128-pixel screens,
+   the USB token command and text-to-speech setup.
+2. **The SDK's Python tools** in `esp32/tools/muse/`. They run on your
+   computer and talk to the device over USB. `chat.py` is both a command and
+   an importable library (`Board(port).status()`, `Board(port).chat(text)`).
+   `ports.py` finds boards, `monitor.py` captures the log, `avatar.py`
+   replaces the on-screen character.
+3. **Linux Device SDK** (`musegadget` Python package). This turns a
+   Raspberry Pi or other Linux machine into a gadget of its own. It does not
+   control an AIPI device and does not run on macOS.
 
-## State observed on 2026-12-16
+There is no `pip install` package for controlling an AIPI device. From a
+computer you either use the serial console (section 5) or build firmware
+(section 7).
 
-- Paired: yes. SDK token stored: yes. Text-to-speech: not configured.
-- It connects to Muse normally. The `Offline` and `Can't reach Muse's server`
-  messages appear only in the first seconds after a restart; a 30-second
-  watch showed `Connected` from about 13 seconds on.
+Sources:
+[SDK overview](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/README.md) ·
+[ESP32 SDK README](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/README.md) ·
+[ESP32 agent guide](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/AGENTS.md) ·
+[Python tools](https://github.com/aipi-cloud/muse-gadget-sdk/tree/main/esp32/tools/muse) ·
+[upstream SDK from Meta](https://github.com/facebookincubator/muse-gadget-sdk)
 
-## Links
+## 4. Connecting over USB
 
-- Product: https://aipi.com/products/aipi-lite-evo
-- Muse on AIPI (install, guide, restore): https://muse.aipi.com/
-- Restore stock firmware: https://muse.aipi.com/restore.html
-- AIPI fork of the SDK: https://github.com/aipi-cloud/muse-gadget-sdk
-- Serial command contract: https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/docs/FIRMWARE_CONTRACT.md
-- Upstream SDK: https://github.com/facebookincubator/muse-gadget-sdk
+- The device appears as Espressif **"USB JTAG/serial debug unit"**, vendor ID
+  `0x303a`, product ID `0x1001`. This is the chip's own USB, not a separate
+  bridge chip. Its USB serial number is the chip's hardware address.
+- macOS: `/dev/cu.usbmodem…` (the number depends on the USB socket).
+  Linux: `/dev/ttyACM…`, and the user must be in the `dialout` group.
+- 115200 baud. The port carries the firmware's log and accepts commands.
+- Only one program can hold the port. Close the browser installer tab and
+  any serial monitor first.
+- With no data cable or with the device off, no port exists at all.
+
+**Opening the port can restart the device (observed).** The reset circuit is
+wired to the DTR and RTS control lines:
+
+- Opening with both lines forced off restarts it.
+- Closing the port drops DTR, which also restarts it, unless the `HUPCL`
+  flag is cleared first.
+- Opening with default lines and clearing `HUPCL` does not restart it. The
+  SDK's tools do this, and so does every script in this repo.
+
+After a restart the device joins Wi-Fi in about 3 seconds and reaches Muse in
+about 13 to 15 (**observed**). Until then it reports `Offline`, then
+`Can't connect`, then `Connecting`.
+
+Sources:
+[identifying a board](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/AGENTS.md#identify-the-board-first) ·
+[`chat.py`, `_keep_lines_on_close`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/tools/muse/chat.py)
+
+## 5. The serial console
+
+A line starting with `>` is a command. Replies start with `@`. Single
+characters without `>` act as bench keys.
+
+| Command | Reply | Changes the device? | Tested here |
+|---------|-------|---------------------|-------------|
+| `>status` | `@status {json}`: board, firmware, battery, Wi-Fi, pairing, Muse link | No | Yes |
+| `>chat=TEXT` | `@chat {json}` lines: `ack`, `sent`, `text`…, `message_done`, `done` | No (sends a turn to Muse) | Yes |
+| `>chat+=TEXT` | `@chat ack` | No; adds a piece of a long message | No |
+| `>chat.cancel` | none | No; abandons the turn | No |
+| `>face=NAME` | none, or `@face.error` | No; `boot idle listening thinking speaking error off happy` | Yes (`happy`) |
+| `>power` | `@power {json}`: battery meter | No | No |
+| `>power.reset` | `@power {json}` | Restarts the battery meter | No |
+| `>nap` | none | Sleeps and leaves Wi-Fi | No |
+| `>sdk.token?` | `@sdk.token set` or `unset` | No | No |
+| `>sdk.token=mgst_…` | `@sdk.token ok restart` | **Yes**: stores the token and restarts | No |
+| `>tts?` | `@tts {json}` | No | No |
+| `>tts.url=`, `.key=`, `.model=`, `.voice=`, `>tts.clear` | `@tts.… ok` | **Yes**: text-to-speech settings | No |
+
+Bench keys: `d` and `u` press and release the talk button, `a` and `s` are
+the menu's Down and Select, `m` plays a built-in sound, `z` and `w` sleep and
+wake the screen, `p` sends a screenshot (bench builds only).
+
+Notes:
+
+- `>status` reports the Wi-Fi network name. Hide it before sharing output.
+- The Muse link appears in status as `hatch`. `hatch.state` is the one to
+  watch: `Connected` means Muse is reachable.
+- The stock firmware has no command that shows text you choose. Project 03
+  adds one (`>hello`).
+- Replies from Muse are text. The device speaks them only if a
+  text-to-speech service is configured with the `>tts.*` commands.
+
+Sources:
+[firmware contract](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/docs/FIRMWARE_CONTRACT.md) ·
+[console code, `muse_input.c`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/components/muse/muse_input.c)
+
+## 6. Tokens, pairing and secrets
+
+- Every gadget needs an **SDK token** to pair. It starts with `mgst_` and is
+  48 characters long. Get one from gadgets.muse.ai after agreeing to the
+  Gadget SDK Terms.
+- On AIPI's build the token is not compiled in. The installer page writes it
+  over USB with `>sdk.token=` and it is kept in the device's settings storage
+  (NVS). Reflashing the firmware keeps it.
+- The SDK describes the token as an identifier rather than a password. If it
+  leaks, revoke it on gadgets.muse.ai and set a new one.
+- Pairing happens in the Muse phone app: Settings > Devices, turn on
+  Developer mode, add the device, press the device's button to confirm.
+- Pairing has no manufacturer verification. Do it on a network you trust.
+- **The boot log prints the Wi-Fi name and the first characters of the
+  token.** A full flash backup contains the Wi-Fi password and device
+  credentials. Never put either in a public place.
+- Keep a token for building firmware outside any repository, for example in
+  `~/.config/muse-gadget/sdk_token` with owner-only permissions.
+
+Sources:
+[SDK tokens](https://gadgets.muse.ai/settings/sdk-tokens) ·
+[Gadget SDK Terms](https://gadgets.muse.ai/sdk-terms) ·
+[pairing and security notes](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/README.md#4-set-it-up-with-muse)
+
+## 7. Building and flashing firmware
+
+Requirements: macOS or Linux, about 3 GB of disk, and ESP-IDF **v6.0.1
+exactly**.
+
+```bash
+brew install cmake ninja dfu-util python3          # macOS
+git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6
+~/esp/esp-idf-v6/install.sh esp32s3
+git clone https://github.com/aipi-cloud/muse-gadget-sdk.git ~/esp/muse-gadget-sdk
+cd ~/esp/muse-gadget-sdk/esp32
+tools/muse/board.sh build aipi                     # result in build-muse-aipi/
+tools/muse/board.sh flash aipi
+```
+
+- `board.sh` finds ESP-IDF in `~/esp/esp-idf-v6` by itself. For another
+  location set `IDF_EXPORT` to its `export.sh`.
+- The build log goes to `/tmp/muse_build_aipi.log`.
+- Use AIPI's fork for this device, not Meta's upstream.
+- Flashing writes the bootloader, partition table and app. Settings storage
+  is left alone, so pairing, Wi-Fi and the token survive.
+  `idf.py erase-flash` wipes everything, pairing included.
+- Builds are signed with a development key in the repo and never enable
+  Secure Boot, so the device can always be flashed again.
+- If you change a board's settings file, delete the build directory, or the
+  old generated settings win.
+- A simulator in `esp32/simulator/` runs the screen UI on a computer with no
+  device.
+
+Flash layout (**observed**, identical to the SDK's `partitions_muse.csv`):
+
+| Name | Offset | Size | Holds |
+|------|--------|------|-------|
+| bootloader | `0x0` | 64 KB | Start-up code |
+| partition table | `0x10000` | 4 KB | This table |
+| `nvs` | `0x11000` | 48 KB | Settings: Wi-Fi, pairing, token |
+| `otadata` | `0x1d000` | 8 KB | Which app slot is active |
+| `phy_init` | `0x1f000` | 4 KB | Radio calibration |
+| `ota_0` | `0x20000` | 4 MB | App slot 1 |
+| `ota_1` | `0x420000` | 4 MB | App slot 2 |
+| `prod_data`, `prod_bak` | `0x820000` | 4 KB each | Manufacturing data |
+
+Sources:
+[ESP32 SDK README](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/README.md) ·
+[flashing notes](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/AGENTS.md#flash) ·
+[ESP-IDF v6.0.1 setup](https://docs.espressif.com/projects/esp-idf/en/v6.0.1/esp32s3/get-started/linux-macos-setup.html) ·
+[partition table](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/partitions_muse.csv)
+
+## 8. Backing up and restoring
+
+A full backup is a copy of all 16 MB of flash, taken with esptool:
+
+```bash
+python -m esptool -p PORT -b 460800 read-flash 0 0x1000000 backup.bin
+```
+
+- On a Mac this took about 3 minutes and produced exactly 16,777,216 bytes
+  (**observed**). AIPI's guide warns that the browser-based backup on a Mac
+  can take 30 minutes or fail; esptool did not have that problem here.
+- Check it with `verify-flash`. Everything should match except the `nvs`
+  settings area, which the device rewrites each time it starts (**observed**).
+- Restore with `write-flash 0 backup.bin`, or use AIPI's restore page.
+- AIPI's restore page notes that a device restored from a backup file can
+  lose its saved identity and need its serial number written back by AIPI
+  support.
+- The backup contains credentials. Keep it private.
+
+Sources:
+[restore page](https://muse.aipi.com/restore.html) ·
+[install guide](https://muse.aipi.com/guide.html) ·
+[esptool documentation](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/)
+
+## 9. Extending the firmware
+
+**A command Muse can call.** Muse calls a gadget's commands by name. Two
+places must agree:
+
+1. Advertise it in `build_register_json()` in `main/noise_control.cpp` with
+   `add_command(commands, "name", "description", required, optional)`. Muse
+   reads the description to decide when to call it.
+2. Handle it in `on_ws_command()` in `main/app.c`. Return
+   `{"ok": true, "payload": {...}}` or `command_error(code, message)`.
+
+Rules from the SDK: validate parameters yourself, never block (slow work
+goes in its own task), and keep the list small because the whole
+registration must fit in 8 KB. Commands already present on this board
+include `device.health`, `device.discover`, `display.draw_url`,
+`display.show_animation` and `voice.configure`.
+
+**A console command.** Add a branch to `console_command()` in
+`components/muse/muse_input.c`.
+
+**Putting text on the screen.** `muse_state_set_caption("...")` sets the
+line of text under the character, `muse_state_make_happy()` plays the happy
+reaction, and `muse_state_set_asleep(false)` wakes the screen. Captions are
+limited to 400 characters and converted to plain ASCII.
+
+Project 03 uses all three.
+
+Sources:
+[adding a command](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/AGENTS.md#adding-a-command) ·
+[`muse_state.h`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/components/muse/muse_state.h) ·
+[adding a board](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/devices/README.md)
+
+## 10. Community
+
+- Muse Gadgets Discord: https://discord.gg/3bhjCkZdd6
+- AIPI support: see https://aipi.com/pages/manual

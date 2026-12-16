@@ -35,14 +35,21 @@ def find_port():
 
 
 def open_link(port):
-    """Open the serial port without toggling the lines that reset the board."""
-    link = serial.Serial()
-    link.port = port
-    link.baudrate = BAUD
-    link.timeout = 0.2
-    link.dtr = False
-    link.rts = False
-    link.open()
+    """Open the serial port in a way that does not restart the device.
+
+    The board's reset circuit is wired to the serial control lines (DTR and
+    RTS). Two things matter: leave both lines at pyserial's defaults when
+    opening, and stop the operating system from dropping DTR when the port is
+    closed (the HUPCL flag), because that drop is what restarts the chip.
+    """
+    link = serial.Serial(port, BAUD, timeout=0.2)
+    try:
+        import termios
+        attrs = termios.tcgetattr(link.fd)
+        attrs[2] &= ~termios.HUPCL
+        termios.tcsetattr(link.fd, termios.TCSANOW, attrs)
+    except (ImportError, AttributeError, OSError):
+        pass  # Windows has no termios; the device may restart on close there
     return link
 
 

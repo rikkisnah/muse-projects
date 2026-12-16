@@ -1,0 +1,15 @@
+# Never commit these: they hold credentials or are build output
+*.bin
+*.elf
+build*/
+sdk_token
+*.token
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

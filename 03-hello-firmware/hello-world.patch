@@ -1,0 +1,116 @@
+diff --git a/esp32/components/muse/muse_input.c b/esp32/components/muse/muse_input.c
+index 38124cb..6725e6b 100644
+--- a/esp32/components/muse/muse_input.c
++++ b/esp32/components/muse/muse_input.c
+@@ -938,6 +938,14 @@ static bool console_command(char *line, bool whole)
+         set_face(line + 5);
+         return true;
+     }
++    if (!strcmp(line, "hello") || !strncmp(line, "hello=", 6)) {
++        const char *name = line[5] ? line + 6 : "";
++        set_asleep(false, "hello");
++        muse_state_say_hello(name);
++        printf("@hello ok\n");
++        fflush(stdout);
++        return true;
++    }
+     if (strncmp(line, "chat", 4) != 0) {
+         return false;
+     }
+diff --git a/esp32/components/muse/muse_state.c b/esp32/components/muse/muse_state.c
+index 27377e2..92fc207 100644
+--- a/esp32/components/muse/muse_state.c
++++ b/esp32/components/muse/muse_state.c
+@@ -237,6 +237,13 @@ void muse_state_make_happy(void)
+     muse_state_poke();
+ }
+ 
++void muse_state_say_hello(const char *name)
++{
++    muse_state_set_asleep(false);
++    muse_state_set_caption("Hello, %.*s!", MUSE_HELLO_NAME_MAX, name && name[0] ? name : "world");
++    muse_state_make_happy();
++}
++
+ float muse_state_happiness(void)
+ {
+     float left = (float)(s_happy_until_us - esp_timer_get_time()) / 1e6f;
+diff --git a/esp32/components/muse/muse_state.h b/esp32/components/muse/muse_state.h
+index ecea3fe..368cfa7 100644
+--- a/esp32/components/muse/muse_state.h
++++ b/esp32/components/muse/muse_state.h
+@@ -94,4 +94,10 @@ void muse_state_nudge(void);
+ 
+ /* Touch/pet reaction. */
+ void muse_state_make_happy(void);
++
++/* Hello world: wakes the screen and shows "Hello, <name>!" under a happy
++ * face. A NULL or empty name greets the world. Names are cut at
++ * MUSE_HELLO_NAME_MAX characters. */
++#define MUSE_HELLO_NAME_MAX 40
++void muse_state_say_hello(const char *name);
+ float muse_state_happiness(void);
+diff --git a/esp32/main/app.c b/esp32/main/app.c
+index b1dcfa5..002a8ee 100644
+--- a/esp32/main/app.c
++++ b/esp32/main/app.c
+@@ -76,6 +76,7 @@
+ #endif
+ #if CONFIG_MUSE_ENABLED
+ #include "muse_glue.h"
++#include "muse_state.h"
+ // Muse joins Wi-Fi from its own settings, before or without pairing.
+ #define WIFI_WITHOUT_PAIRING 1
+ #else
+@@ -1895,6 +1896,29 @@ static cJSON *on_ws_command(
+         return async;
+     }
+ #endif
++#if CONFIG_MUSE_ENABLED
++    if (strcmp(command, "hello.say") == 0) {
++        cJSON *name = params ? cJSON_GetObjectItem(params, "name") : NULL;
++        const char *who = "world";
++        if (name) {
++            if (!cJSON_IsString(name) || !name->valuestring ||
++                strlen(name->valuestring) > MUSE_HELLO_NAME_MAX) {
++                return command_error("invalid_params",
++                                     "name must be a string of up to 40 characters");
++            }
++            if (name->valuestring[0]) who = name->valuestring;
++        }
++        muse_state_say_hello(who);
++        char shown[MUSE_HELLO_NAME_MAX + 16];
++        snprintf(shown, sizeof(shown), "Hello, %s!", who);
++        cJSON *result = cJSON_CreateObject();
++        cJSON_AddBoolToObject(result, "ok", true);
++        cJSON *payload = cJSON_CreateObject();
++        cJSON_AddStringToObject(payload, "shown", shown);
++        cJSON_AddItemToObject(result, "payload", payload);
++        return result;
++    }
++#endif
+ #if CONFIG_HOMEHUB_VOICE
+     if (strcmp(command, "voice.configure") == 0) {
+         return voice_configure_command(params);
+diff --git a/esp32/main/noise_control.cpp b/esp32/main/noise_control.cpp
+index b18b304..56eef4a 100644
+--- a/esp32/main/noise_control.cpp
++++ b/esp32/main/noise_control.cpp
+@@ -1389,6 +1389,17 @@ static char *build_register_json(void) {
+                 nullptr, volume_optional);
+ #endif
+ 
++#if CONFIG_MUSE_ENABLED
++    cJSON *hello_optional = cJSON_CreateObject();
++    cJSON_AddItemToObject(hello_optional, "name",
++                          string_param("Who to greet, up to 40 characters. "
++                                       "Defaults to \"world\"."));
++    add_command(commands, "hello.say",
++                "Show \"Hello, <name>!\" on the gadget's screen under a happy "
++                "face. Returns the text shown.",
++                nullptr, hello_optional);
++#endif
++
+ #if CONFIG_HOMEHUB_SENSECAP_SENSORS
+     add_command(commands, "sensors.read",
+                 "Read the air sensors: CO2 in ppm, the tVOC index (1-500, 100 "
