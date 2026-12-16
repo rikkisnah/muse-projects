@@ -11,7 +11,8 @@ Background for anyone (human or agent) picking up this repo.
 - **Radio:** 2.4 GHz Wi-Fi and Bluetooth LE.
 - **Firmware:** Muse Gadgets firmware (AIPI's fork), version `1.0.4` as of
   2026-12-16. This replaced the stock AIPI/XDC system.
-- **Name:** `MuseGadget-D44C4C` (this is also its Bluetooth name).
+- **Name:** `MuseGadget-XXXXXX`, where the six characters are unique to each
+  device (this is also its Bluetooth name).
 
 ## How it connects to the Mac
 
@@ -20,6 +21,8 @@ Background for anyone (human or agent) picking up this repo.
 - Serial port: `/dev/cu.usbmodem101` (the number can change with the USB
   port used). 115200 baud works.
 - The port carries the firmware log and accepts console commands.
+- **Opening the port restarts the device.** After a restart it joins Wi-Fi in
+  about 3 seconds and reaches Muse in about 15.
 
 ## Serial console
 
@@ -49,9 +52,9 @@ chosen phrase. Only `>status` has been tested here.
 ## State observed on 2026-12-16
 
 - Paired: yes. SDK token stored: yes. Text-to-speech: not configured.
-- The boot log showed `connect failed: Can't reach Muse's server` and the
-  link state was `Offline`, seen only in the first seconds after boot. Not yet
-  confirmed whether it connects once fully started.
+- It connects to Muse normally. The `Offline` and `Can't reach Muse's server`
+  messages appear only in the first seconds after a restart; a 30-second
+  watch showed `Connected` from about 13 seconds on.
 
 ## Links
 

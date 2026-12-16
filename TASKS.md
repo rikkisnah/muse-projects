@@ -5,14 +5,16 @@
 - [x] 2026-12-16: Identify the device (AIPI Lite EVO on Muse Gadgets firmware)
 - [x] 2026-12-16: Confirm it is reachable over USB serial from the Mac
 - [x] 2026-12-16: `hello_world.py`: send `>status`, print the reply
+- [x] 2026-12-16: Restructure as a set of shareable projects: `01-hello-world/`
+      with its own README, root README as index with public doc links
+- [x] 2026-12-16: Confirm the device reaches Muse after boot (it does, in
+      about 15 seconds)
+- [x] 2026-12-16: Add MIT licence
 
 ## Next
 
-- [ ] Confirm the device reaches Muse's server after boot (`hatch.state` in
-      `>status` should leave `Offline`); if not, check Wi-Fi and pairing in
-      the Muse app
-- [ ] Decide the next goal: stay on the serial console, or build custom
-      firmware to show "Hello, world" on the screen
+- [ ] Pick project 02: stay on the serial console, or build custom firmware
+      to show "Hello, world" on the screen
 
 ## Ideas
 
