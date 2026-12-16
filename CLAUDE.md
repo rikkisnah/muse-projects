@@ -58,6 +58,7 @@ python 01-hello-world/hello_world.py              # is the device there?
 python 01-hello-world/hello_world.py --watch 30   # follow it while it starts
 python 02-chat-with-muse/chat_with_muse.py "hi"   # a typed turn with Muse
 python 03-hello-firmware/say_hello.py Ada         # needs project 03's firmware
+python 04-muse-draws-hello/make_hello_image.py    # needs Pillow
 ```
 
 Firmware (see `03-hello-firmware/README.md` and `CONTEXT.md` section 7):
@@ -73,7 +74,7 @@ Local setup that is deliberately **not** in this repo:
 | What | Where |
 |------|-------|
 | ESP-IDF v6.0.1 | `~/esp/esp-idf-v6` |
-| SDK checkout (AIPI's fork) | `~/esp/muse-gadget-sdk` |
+| SDK checkout (AIPI's fork) | `~/esp/muse-gadget-sdk`, branches `hello-world` (project 03, flashed) and `hello-linux` (project 05) |
 | Full flash backups (contain credentials) | `~/esp/backups/` |
 | SDK token | `~/.config/muse-gadget/sdk_token` |
 

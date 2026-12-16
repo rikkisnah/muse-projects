@@ -79,10 +79,12 @@ python say_hello.py            # Hello, world!
 python say_hello.py Ada        # Hello, Ada!
 ```
 
-Then ask your Muse, by voice on the device or with project 02:
+Then ask your Muse, by voice on the device or with project 02. This goes
+over Wi-Fi, not the cable:
 
-```bash
-python ../02-chat-with-muse/chat_with_muse.py "Use the hello.say command on my gadget to greet Ada."
+```
+$ python ../02-chat-with-muse/chat_with_muse.py "Call the hello.say command on my gadget with name Ada, then tell me exactly what the command returned."
+Muse: It returned: `{"ok":true,"shown":"Hello, Ada!"}`
 ```
 
 ## What the patch changes
@@ -122,7 +124,11 @@ again ([flashing notes](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/
 
 ## Good to know
 
-- A build you make yourself reports firmware version `999.0.0`.
+- A build made from AIPI's fork reports the same version as AIPI's own
+  (`1.0.4` when this was written), so `>status` cannot tell you which one is
+  running. `python say_hello.py` can: only the patched build answers.
+- Over-the-air updates are on for this board, so an official update could
+  replace your build. If the greeting stops working one day, flash again.
 - The build keeps its generated settings in `build-muse-aipi/`. After
   changing a settings file, delete that directory before building again.
 - Never run `idf.py erase-flash` unless you mean to start from nothing: it

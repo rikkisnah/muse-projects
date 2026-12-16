@@ -3,22 +3,40 @@
 ## Done
 
 - [x] 2026-12-16: Identify the device (AIPI Lite EVO on Muse Gadgets firmware)
-- [x] 2026-12-16: Confirm it is reachable over USB serial from the Mac
-- [x] 2026-12-16: `hello_world.py`: send `>status`, print the reply
-- [x] 2026-12-16: Restructure as a set of shareable projects: `01-hello-world/`
-      with its own README, root README as index with public doc links
-- [x] 2026-12-16: Confirm the device reaches Muse after boot (it does, in
-      about 15 seconds)
-- [x] 2026-12-16: Add MIT licence
+- [x] 2026-12-16: 01 Hello world: `>status` over USB
+- [x] 2026-12-16: Repo laid out as shareable numbered projects; MIT licence
+- [x] 2026-12-16: Fix 01 so opening the port no longer restarts the device
+- [x] 2026-12-16: 02 Chat with Muse: typed turns over USB, tested
+- [x] 2026-12-16: Install ESP-IDF v6.0.1, clone AIPI's fork, build `aipi`
+- [x] 2026-12-16: Full flash backup taken and verified region by region
+- [x] 2026-12-16: 03 Hello firmware: `>hello` and `hello.say`, flashed, both
+      paths tested (console answered; Muse called the command over Wi-Fi)
+- [x] 2026-12-16: 04 Muse draws hello: `display.draw_url`, tested
+- [x] 2026-12-16: 05 Linux gadget hello: script and patch written, unit
+      tests pass
+- [x] 2026-12-16: `CONTEXT.md` rewritten as the knowledge base with public
+      sources per section
 
 ## Next
 
-- [ ] Pick project 02: stay on the serial console, or build custom firmware
-      to show "Hello, world" on the screen
+- [ ] Look at the screen while running `03-hello-firmware/say_hello.py` and
+      confirm the greeting reads well (nobody has seen it yet: the commands
+      report success, but the screen was not in view)
+- [ ] Add photos of the screen to the READMEs of 03 and 04
+- [ ] Run project 05 on a real Linux machine and remove its "untested" note
+- [ ] Decide whether to keep the self-built firmware or return to AIPI's
 
 ## Ideas
 
-- [ ] Set up ESP-IDF v6.0.1 and build the stock `aipi` profile unmodified
-- [ ] Add a custom firmware command that draws text on the display
+- [ ] Spoken hello: configure text-to-speech with `>tts.*` so replies are
+      read aloud
+- [ ] Hello from a button: a firmware change that sends a message to Muse
+      when a button is pressed
+- [ ] Bench build with screenshots (`MUSE_BENCH=1`) so the screen can be
+      captured over USB for the READMEs
+- [ ] Try the SDK's desktop simulator for screen changes without flashing
+- [ ] A terminal chat loop on top of project 02
+- [ ] Long messages in project 02 with `>chat+=`
 - [ ] Small Python monitor that tails the serial log with secrets redacted
-- [ ] Try `>tts?` and document the reply
+- [ ] Replace the on-screen character with `tools/muse/avatar.py`
+- [ ] Offer the `hello.say` patch upstream as an example

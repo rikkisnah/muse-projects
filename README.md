@@ -14,9 +14,16 @@ Each folder is one project with its own README. Start at the top.
 | 01 | [Hello world](01-hello-world/) | Find the device on USB and ask it for its status | Python |
 | 02 | [Chat with Muse](02-chat-with-muse/) | Send a typed message to your Muse through the device and read the reply | Python |
 | 03 | [Hello firmware](03-hello-firmware/) | Build the SDK, add your own command, flash it, and show "Hello, world!" on the screen | C, Python |
+| 04 | [Muse draws hello](04-muse-draws-hello/) | Ask Muse to put a picture on the screen over Wi-Fi: no cable, no custom firmware | Python (optional) |
+| 05 | [Linux gadget hello](05-linux-gadget-hello/) | The Python side of the SDK: make a Raspberry Pi or Linux box a gadget that greets Muse and is greeted back | Python |
 
-Projects 01 and 02 change nothing on the device. Project 03 replaces its
-firmware.
+| | Needs the USB cable | Changes the device | Tested on a real device |
+|---|---|---|---|
+| 01 | Yes | No | Yes |
+| 02 | Yes | No | Yes |
+| 03 | To flash, and for `say_hello.py`; Muse reaches the new command over Wi-Fi | **Replaces the firmware** | Yes |
+| 04 | No | No | Yes |
+| 05 | No (no AIPI device at all) | Installs a service on a Linux machine | **No**, unit tests only |
 
 ## Before you start
 
@@ -58,6 +65,7 @@ The original AIPI system can be put back at any time from the
 | Backing up and flashing | [esptool documentation](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/) |
 | Community | [Muse Gadgets Discord](https://discord.gg/3bhjCkZdd6) |
 | Upstream SDK from Meta | [facebookincubator/muse-gadget-sdk](https://github.com/facebookincubator/muse-gadget-sdk) |
+| Linux Device SDK (Python) | [Linux README](https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/README.md) |
 | SDK tokens and terms | [Tokens](https://gadgets.muse.ai/settings/sdk-tokens) · [Gadget SDK Terms](https://gadgets.muse.ai/sdk-terms) |
 
 ## Licence

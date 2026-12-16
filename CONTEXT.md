@@ -41,8 +41,13 @@ Sources:
 - AIPI states that installing from their page does not void the hardware
   warranty. The SDK's own README warns that custom firmware can brick boards.
 - AIPI's Muse build is available in the US and Canada only.
-- Version **observed** from AIPI's installer: `1.0.4`. Builds you make
-  yourself report `999.0.0`.
+- Version **observed** from AIPI's installer: `1.0.4`. A build made from
+  AIPI's fork also reports `1.0.4` (**observed**; it comes from the fork's
+  `version.txt`), so the version number does not tell the two apart. Meta's
+  upstream documents `999.0.0` for self-built firmware.
+- Over-the-air updates are switched on for this board. An official update
+  could therefore replace a build you flashed yourself. This has not been
+  seen happening here; it follows from the SDK's settings and notes.
 
 Sources:
 [Muse on AIPI](https://muse.aipi.com/) ·
@@ -136,8 +141,9 @@ Notes:
 - `>status` reports the Wi-Fi network name. Hide it before sharing output.
 - The Muse link appears in status as `hatch`. `hatch.state` is the one to
   watch: `Connected` means Muse is reachable.
-- The stock firmware has no command that shows text you choose. Project 03
-  adds one (`>hello`).
+- The stock firmware has no console command that shows text you choose.
+  Project 03 adds one: `>hello` or `>hello=NAME`, answered with `@hello ok`
+  (**observed** working).
 - Replies from Muse are text. The device speaks them only if a
   text-to-speech service is configured with the `>tts.*` commands.
 
@@ -254,9 +260,24 @@ places must agree:
 
 Rules from the SDK: validate parameters yourself, never block (slow work
 goes in its own task), and keep the list small because the whole
-registration must fit in 8 KB. Commands already present on this board
-include `device.health`, `device.discover`, `display.draw_url`,
-`display.show_animation` and `voice.configure`.
+registration must fit in 8 KB.
+
+Commands this board offers Muse on the standard firmware (**observed**, by
+asking Muse to list them): `device.discover`, `device.health`,
+`display.draw_url`, `display.show_animation`. Project 03 adds `hello.say`.
+
+Results **observed** when Muse called them:
+
+| Command | Returned |
+|---------|----------|
+| `hello.say` with `name: "Ada"` | `{"ok":true,"shown":"Hello, Ada!"}` |
+| `display.draw_url` with a 128 x 128 JPEG | `{"bytes":4839,"format":"jpeg","height":128,"ms":690,"ok":true,"scale":1,"width":128}` |
+| `device.health` | Battery percent and USB power state, among others |
+
+`display.draw_url` accepts a baseline (not progressive) JPEG or raw RGB565.
+The device downloads the address itself, so it must be reachable from the
+internet. The picture hides the character until `display.show_animation` or
+a press of the talk button.
 
 **A console command.** Add a branch to `console_command()` in
 `components/muse/muse_input.c`.
@@ -273,7 +294,33 @@ Sources:
 [`muse_state.h`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/components/muse/muse_state.h) ·
 [adding a board](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/devices/README.md)
 
-## 10. Community
+## 10. The Linux Device SDK
+
+A separate Python program, `musegadget`, that makes a Linux computer a
+gadget. It is not used to control an AIPI device.
+
+- Runs on Raspberry Pi OS Bullseye or later, Debian 11 or later, Ubuntu
+  22.04 or later; needs Bluetooth LE for pairing and Python 3.9 or later.
+  macOS is not supported.
+- Installed with the SDK's `install.sh --sdk-token mgst_…` into
+  `/opt/musegadget`, as a system service.
+- Built-in commands: `system.run`, `file.read`, `file.write`,
+  `device.health`. Muse gets the same access as the account it is installed
+  for, including sudo if that account has it.
+- Gadget to Muse: `musegadget send-user-msg "text"` posts a message into the
+  Muse chat with no credentials in the calling program.
+- Muse to gadget: add a spec to `COMMAND_SPECS` and a branch in
+  `Executor.run`, both in `linux/src/musegadget/executor.py`.
+- Its tests run on any computer, macOS included (**observed**: 20 passed
+  with project 05's patch applied). Nothing here has been run on a real
+  Linux gadget yet.
+
+Sources:
+[Linux SDK README](https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/README.md) ·
+[Linux agent guide](https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/AGENTS.md) ·
+[`executor.py`](https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/src/musegadget/executor.py)
+
+## 11. Community
 
 - Muse Gadgets Discord: https://discord.gg/3bhjCkZdd6
 - AIPI support: see https://aipi.com/pages/manual
