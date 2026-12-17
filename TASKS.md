@@ -17,6 +17,9 @@
 - [x] 2026-12-16: `CONTEXT.md` rewritten as the knowledge base with public
       sources per section
 
+- [x] 2026-12-16: Diagnose "note sent, nothing happens": Muse was waiting
+      for approval in the app; documented in project 04 and `CONTEXT.md`
+
 ## Next
 
 - [ ] Look at the screen while running `03-hello-firmware/say_hello.py` and
@@ -27,6 +30,12 @@
 - [ ] Decide whether to keep the self-built firmware or return to AIPI's
 
 ## Ideas
+
+- [ ] Show text without the approval card: a firmware command such as
+      `display.show_text` (title and a few lines), so "put my next meeting
+      on the gadget" needs no image upload
+- [ ] A small script that makes a picture, pushes it to a public address
+      and prints the sentence to say to Muse
 
 - [ ] Spoken hello: configure text-to-speech with `>tts.*` so replies are
       read aloud

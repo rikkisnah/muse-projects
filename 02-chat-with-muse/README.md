@@ -77,7 +77,10 @@ does that, checks for lost lines and can be imported as a library
 | `No 'ack' from the device` | The firmware is too old for serial chat, or another program holds the port |
 | `No 'sent' from the device` | The device is not connected to Muse; check with project 01 |
 | `Muse said: MUSE NOT SET UP` | The device is not paired; pair it in the Muse app |
-| `Muse said: BUSY` | A voice turn or another chat is in progress; try again |
+| `Muse said: BUSY` or `BUSY WITH A VOICE TURN` | A voice turn or another chat is in progress; try again |
+| `Muse said: INTERRUPTED` | Another turn started before this one finished, for example someone pressed the talk button |
+| `Muse said: CAN'T REACH MUSE` | The chat connection was down for a moment; wait a few seconds and try again |
+| `ack` and `sent` arrive, then nothing for minutes | Muse is busy, often waiting for you to approve an earlier request in the Muse app. See [project 04](../04-muse-draws-hello/#approvals-why-nothing-happens-the-first-time) |
 
 ## Things to try next
 

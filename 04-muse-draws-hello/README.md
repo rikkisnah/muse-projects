@@ -25,8 +25,9 @@ Hold the talk button on the device, or type in the Muse app, and say:
 > Draw this image on my gadget:
 > https://raw.githubusercontent.com/rikkisnah/muse-projects/main/04-muse-draws-hello/hello.jpg
 
-The picture replaces the character on the screen. To bring the character
-back, press the talk button or ask:
+The picture replaces the character on the screen. Because this picture is
+already online, Muse draws it without asking for approval. To bring the
+character back, press the talk button or ask:
 
 > Show the animation on my gadget again.
 
@@ -36,6 +37,51 @@ sends the same request:
 ```bash
 python ../02-chat-with-muse/chat_with_muse.py "Draw this image on my gadget: https://raw.githubusercontent.com/rikkisnah/muse-projects/main/04-muse-draws-hello/hello.jpg"
 ```
+
+## Approvals: why "nothing happens" when Muse makes the picture
+
+There are two different requests here, and they behave differently:
+
+| You ask | What Muse does | Approval card |
+|---------|----------------|---------------|
+| "Draw this image: `https://…`" (already online) | Calls the gadget's `display.draw_url` directly | No |
+| "Draw a sunrise" (Muse creates it) | Creates the image, **uploads it with a shell command**, then calls `display.draw_url` | **Yes, every time** |
+
+The card for a shell command is tied to that exact command and offers
+"approve once" only. There is no "remember" option, so it comes back for
+every new picture. Muse described this as a limitation of the app that it
+cannot switch off.
+
+Until you answer the card, nothing reaches the gadget. On the device it
+looks like this:
+
+1. You speak. The screen says `NOTE SENT - WAITING FOR MUSE`.
+2. Nothing else happens. After a while the device gives up waiting and its
+   log shows `NO REPLY FROM MUSE`.
+3. Other requests seem stuck too, because Muse is still waiting for you.
+
+Open the Muse app and approve; the picture then appears.
+
+Ways around it:
+
+- **Use pictures that are already online.** Make them yourself with
+  `make_hello_image.py`, put them at a public address, and give Muse the
+  address. No card.
+- **Keep the phone nearby** when asking Muse to invent a picture.
+- **Skip pictures for text.** A firmware command that shows text, like
+  `hello.say` in [project 03](../03-hello-firmware/), needs no upload.
+
+Other kinds of card (for example for browsing or mail) can offer "Allow
+always", and the Muse app lists standing permissions under Settings >
+Permissions.
+
+All of this was **observed** on 2026-12-16, and the explanation of the card
+was given by Muse itself when asked. No public page documenting approvals
+was found.
+
+Even when approved, a picture Muse creates takes a minute or more. A
+sunrise drawn this way came back as a 128 x 128 JPEG of 2,896 bytes, drawn
+in 888 ms.
 
 ## Make your own picture
 
@@ -92,6 +138,7 @@ To add a command of your own, see [project 03](../03-hello-firmware/).
 
 | What happens | Likely cause |
 |--------------|--------------|
+| The screen says `NOTE SENT - WAITING FOR MUSE` and stays there | An approval card is waiting in the Muse app. Expected every time Muse creates the picture itself |
 | Muse says it has no such gadget or command | The device is offline; check with project 01 |
 | Muse reports a fetch or decode error | The address is not public, or the JPEG is progressive |
 | The picture is cut off | It is larger than 128 x 128 and not square |

@@ -294,7 +294,49 @@ Sources:
 [`muse_state.h`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/components/muse/muse_state.h) ·
 [adding a board](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/devices/README.md)
 
-## 10. The Linux Device SDK
+## 10. How a turn behaves, and approvals
+
+All **observed** on 2026-12-16; no public page describing this was found.
+
+- A voice note or typed message is acknowledged by Muse's server within a
+  fraction of a second (`sent`). The reply comes separately and can take
+  from two seconds to several minutes.
+- **Muse can stop for approval.** When a request makes Muse act (call a
+  gadget command, run something), it can show an approval card in the Muse
+  app and wait. Nothing reaches the gadget until the card is answered.
+- While Muse waits, it does not answer later messages either. A trivial
+  typed message sent during such a wait was answered about 100 seconds
+  later, immediately after the pending gadget command ran.
+- On the device, a voice turn in this state shows
+  `NOTE SENT - WAITING FOR MUSE`, then gives up and logs
+  `NO REPLY FROM MUSE`. The request is not lost: Muse still carries it out
+  once approved.
+- **Not every card can be remembered.** A card for a shell command is tied
+  to that exact command and offers "approve once" only. Other kinds of card
+  can offer "Allow always", and standing permissions are listed under
+  Settings > Permissions in the Muse app. This is Muse's own account,
+  corrected by it after the owner found no "remember" option.
+- **What triggers a card for the gadget:** calling a gadget command with
+  ready inputs (`display.draw_url` with an address that is already online,
+  `hello.say`, `device.health`) did not. Asking Muse to create a picture
+  did, every time, because Muse uploads the image with a shell command
+  before it can give the gadget an address.
+- Only one turn runs at a time on the device. A new turn ends the previous
+  one, which reports `INTERRUPTED`; a typed turn during a voice turn gets
+  `BUSY WITH A VOICE TURN`.
+- `hatch.state` in `>status` can also read `Saved`, meaning the link is
+  configured but not yet tested since start; it moves on to `Connecting`
+  and `Connected`.
+- The screen sleeps by itself after the time set in `sleep` (120 seconds
+  here). The log shows `sleeping (auto-sleep)`.
+- To follow a turn from a computer, read the log without opening the port
+  for writing; the SDK shows how.
+
+Sources:
+[read-only log capture](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/AGENTS.md#monitor) ·
+[turn handling, `muse_chat_session.cpp`](https://github.com/aipi-cloud/muse-gadget-sdk/blob/main/esp32/components/muse/muse_chat_session.cpp)
+
+## 11. The Linux Device SDK
 
 A separate Python program, `musegadget`, that makes a Linux computer a
 gadget. It is not used to control an AIPI device.
@@ -320,7 +362,7 @@ Sources:
 [Linux agent guide](https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/AGENTS.md) ·
 [`executor.py`](https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/src/musegadget/executor.py)
 
-## 11. Community
+## 12. Community
 
 - Muse Gadgets Discord: https://discord.gg/3bhjCkZdd6
 - AIPI support: see https://aipi.com/pages/manual

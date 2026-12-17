@@ -59,6 +59,30 @@ find out, and for why the repo is the way it is. Newest first.
   the SDK token in the log, the Wi-Fi password and device credentials in a
   backup. Redact output; never commit a backup.
 
+- **"Note sent" and then nothing means Muse is waiting for approval.** The
+  owner asked by voice for a sunrise drawing and saw only `NOTE SENT`. Muse
+  had put an approval card in the phone app. The device timed out with
+  `NO REPLY FROM MUSE`, and every later message queued behind it. Check the
+  Muse app before debugging the device.
+- **The approval for a created picture cannot be made permanent.** The card
+  is for the shell command Muse uses to upload the image, it is "approve
+  once" only, and it returns for each new picture. Muse first said "Allow
+  always" would work and then corrected itself; this repo's docs repeated
+  the first answer for about an hour before being fixed. Pictures already
+  online need no card. Treat Muse's description of its own app as a lead to
+  check, not as fact.
+- **Do not promise what was not tested the way it will be used.** Drawing
+  was tested by typing, with a ready-made picture, and then suggested as a
+  voice request for Muse to invent a picture. That path has an approval
+  step and takes minutes.
+- **Testing through the device competes with the owner using it.** A typed
+  test turn was `INTERRUPTED` and another refused as `BUSY WITH A VOICE
+  TURN` because the owner was talking to the device. Listen to the log
+  read-only first to see whether a turn is in progress.
+- **When a reply is slow, listen rather than resend.** Each resend ends the
+  turn before it. Reading the log passively showed the real sequence:
+  `busy`, the gadget command, then the reply.
+
 ### Decisions
 
 - **The repo is for sharing with outside people.** One numbered folder per
