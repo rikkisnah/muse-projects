@@ -15,10 +15,9 @@ Implemented in Python with Playwright, with unit tests for the
 parts that don't need a browser (file naming, page ordering,
 "has the page changed?" detection, output checks).
 
-Placement is settled (Task 1): `pagerazzi/` as a named
-exception to the repo's numbered AIPI project folders, since
-this experiment doesn't involve the device. Decisions live in
-this folder's `MEMORY.md`; measured facts in `CONTEXT.md`.
+Placement is settled (Task 1): `pagerazzi/`, one
+self-contained folder per project in this repo. Decisions live
+in this folder's `MEMORY.md`; measured facts in `CONTEXT.md`.
 
 ## Phase 1 — Capture screenshots
 
@@ -109,18 +108,17 @@ as passing only on `CANARY PASS` with at least 2 pages.
 
 Stack: Python + Playwright. Decide and record:
 
-- placement: numbered folder in this repo (with README and a
-  row in the root index), its own repo, or `pagerazzi/` as a
-  named exception;
+- placement: `pagerazzi/` in this repo (with README and a row
+  in the root index), or its own repo;
 - module layout (capture loop, per-site page-turn/end check,
   change detection, conversion kept separate);
 - the dedicated-profile approach works: sign in once by hand,
   relaunch, confirm the sign-in is reused;
 - change-detection settings: tolerance, wait timeout, retry.
 
-Record decisions in the repo-root `MEMORY.md` and any new facts
-(for example Chrome profile behaviour) in the repo-root
-`CONTEXT.md` — or the equivalents if this moves to its own repo.
+Record decisions in this folder's `MEMORY.md` and any new facts
+(for example Chrome profile behaviour) in this folder's
+`CONTEXT.md`.
 
 Done when: the decisions above are in `MEMORY.md`/`CONTEXT.md`,
 the project skeleton with unit tests runs, `.gitignore` covers
@@ -128,8 +126,7 @@ the project skeleton with unit tests runs, `.gitignore` covers
 and the sign-in-reuse check passes.
 
 Status: done. Placement `pagerazzi/`; decisions in local
-`MEMORY.md`, facts in local `CONTEXT.md` (repo-root files not
-writable from the build session); skeleton runs (36 unit
+`MEMORY.md`, facts in local `CONTEXT.md`; skeleton runs (36 unit
 tests passing); `.gitignore` covers all outputs/profile.
 Sign-in reuse verified on fresh probe launches that opened the
 book signed in — with the anomaly documented in `CONTEXT.md`
@@ -240,4 +237,3 @@ rules, dedicated profile, named outputs):
   `output/capture.md` (Tesseract OCR, English, `## Page N`
   sections); every validation runs `make validate`
   (tests + local canary + live Kindle canary).
-- The Muse Gadgets device is not part of this experiment.

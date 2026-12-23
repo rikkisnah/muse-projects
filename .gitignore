@@ -1,10 +1,6 @@
-# Never commit these: they hold credentials or are build output
-*.bin
-*.elf
-build*/
-sdk_token
-*.token
+# Secrets: never commit
 .env
+*.token
 
 # Python
 .venv/

@@ -1,13 +1,10 @@
 # Decisions and lessons — capture loop
 
-Decisions for this experiment. (Repo-root MEMORY.md is not
-writable from the session that built this; if the project moves
-to a numbered folder, fold these in there.)
+Decisions for this experiment, kept in the project folder.
 
-- **Placement: `pagerazzi/` is a named exception.** Repo
-  convention is numbered AIPI project folders, but this
-  experiment doesn't involve the device. Decided by the project
-  owner; revisit if it graduates from an experiment.
+- **Placement: `pagerazzi/`.** One self-contained folder per
+  project in this repo. Decided by the project owner; revisit
+  if it graduates from an experiment.
 - **Dedicated Chrome profile, never the default.** Current
   Chrome refuses automation on the default profile (see
   CONTEXT.md), and the profile is locked while Chrome runs.

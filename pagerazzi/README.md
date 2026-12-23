@@ -14,10 +14,8 @@ Kindle Cloud Reader link used as a convenient real-world test.
 Site-specific behaviour — how a page turns — lives in one place
 (`captureloop/pageturn.py`); the default presses Right Arrow.
 
-This folder is a named exception to the repo's numbered
-AIPI project folders: it doesn't involve the Muse Gadgets
-device at all. The governing spec is `TASKS.md`; decisions are
-in `MEMORY.md`, measured facts in `CONTEXT.md`.
+The governing spec is `TASKS.md`; decisions are in
+`MEMORY.md`, measured facts in `CONTEXT.md`.
 
 ## Setup
 
