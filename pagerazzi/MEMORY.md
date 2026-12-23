@@ -51,6 +51,18 @@ Decisions for this experiment, kept in the project folder.
   dialog is hidden. Without that wait, the live run's first
   three screenshots were dialog-fade duplicates of the start
   page (the fourth was clean, so no content was lost).
+- **Cleanup goes through make, never hand-written `rm`**
+  (observed): interrupted runs recur (a 2-page partial run
+  blocked its own rerun), and each time the fix was manual
+  deletes. `clean` / `clean-run RUN_NAME=...` / `distclean`
+  now encode exactly which paths each situation may delete.
+- **A make variable named like a shell variable inherits it**
+  (observed): `LANG ?= eng` kept the shell's `en_US.UTF-8`
+  locale and fed it to `tesseract -l`, killing OCR after a
+  complete 340-page capture (PDF saved, no Markdown). For
+  names the environment already sets, assign with plain `=`
+  and pin the behaviour with a `make -n` test under a poisoned
+  environment.
 - **Confirm the whole run has exited before cleaning up**
   (observed): a terminated capture left Chrome alive holding
   `chrome-profile/` ("Opening in existing browser session"),

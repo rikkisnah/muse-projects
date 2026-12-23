@@ -64,7 +64,14 @@ hold copyrighted pages, account names and login cookies.
 
 Everything is driven by the `Makefile` (`make help`):
 `make setup|test|init-profile|capture|convert|run|verify|
-canary|canary-local|validate`. The Python scripts underneath
+canary|canary-local|validate|clean|clean-run|distclean`.
+Cleanup goes through make, never hand-written deletes:
+`clean` removes only `output/test-*` so `make local` can
+rerun, `clean-run RUN_NAME=...` removes only that run's
+screenshots/PDF/Markdown so it can rerun, and `distclean`
+returns to scratch (`.venv`, `chrome-profile/`,
+`__pycache__`, all of `output/` except `.gitkeep`), after
+which `make setup` rebuilds. The Python scripts underneath
 (`capture.py`, `convert.py`, `canary.py`, `verify.py`) remain
 usable directly.
 
@@ -208,6 +215,25 @@ Status: done (observed). Outputs under `output/` with
 stop with 3 pages (book opens at its end, so the 5-page cap
 was not reached), 3 screenshots = 3 PDF pages = 3 Markdown
 sections, each section 120+ OCR words, no sign-in/dialog.
+
+### Task 5 — Cleanup through make
+
+Interrupted runs kept needing hand-written deletes before a
+rerun or a start-from-scratch. Add `make clean-run
+RUN_NAME=...` (one run's outputs only) and `make distclean`
+(scratch: `.venv`, `chrome-profile/`, `__pycache__`, all of
+`output/` except `.gitkeep`) next to the existing `make
+clean`, each a no-op when its paths are absent, and make
+`README.md`/`RUNBOOK.md` teach only these targets.
+
+Done when: unit tests (tmp-dir copies of the Makefile) prove
+each target removes exactly its paths and nothing else, and
+the docs name no hand-written cleanup.
+
+Status: done (observed). `tests/test_makefile_clean.py`:
+clean, clean-run and distclean each verified for exact
+removal and absent-path no-op; `make help` lists all three;
+README/RUNBOOK section E describe them.
 
 ---
 

@@ -52,6 +52,9 @@ def open_browser(*, profile_dir, headless=False, viewport=None):
             channel="chrome",
             headless=headless,
             viewport=viewport or DEFAULT_VIEWPORT,
+            # Playwright's default is sandbox off (--no-sandbox),
+            # which Chrome greets with an "unsupported flag" banner.
+            chromium_sandbox=True,
         )
         try:
             page = context.pages[0] if context.pages else context.new_page()

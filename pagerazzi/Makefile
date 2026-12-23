@@ -9,6 +9,8 @@
 #   make run RUN_NAME=book2 URL="https://example.com/book"
 #   make convert verify SHOTS=output/run1-screenshots \
 #       PDF=output/run1.pdf MD=output/run1.md
+#   make clean-run RUN_NAME=book2   # drop one run so it can rerun
+#   make distclean                  # back to scratch, then make setup
 
 PY        ?= .venv/bin/python
 URL       ?= https://read.amazon.com/?asin=B0GYPG2W11&ref_=kwl_kr_iv_rec_1
@@ -18,11 +20,15 @@ PDF       ?= output/$(RUN_NAME).pdf
 MD        ?= output/$(RUN_NAME).md
 PAGES     ?= 5
 MAX_PAGES ?= 200
-LANG      ?= eng
+# LANG is also the shell's locale variable (en_US.UTF-8) and make
+# imports the environment, so `?=` would pass the locale to
+# tesseract, which wants codes like eng. Plain `=` beats the
+# environment; `make convert LANG=deu` still overrides.
+LANG      = eng
 PROFILE   ?= chrome-profile
 
 .PHONY: help setup test init-profile capture convert run verify \
-        canary canary-local local validate
+        canary canary-local local validate clean clean-run distclean
 
 help:  ## list targets (default)
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | \
@@ -71,3 +77,18 @@ local:  ## 5-page local test -> output/test-*
 		--pdf output/test.pdf --md output/test.md
 
 validate: test canary-local canary  ## full: tests + local canary + live canary
+
+clean:  ## remove output/test-* so `make local` can rerun
+	rm -rf output/test-screenshots output/test.pdf output/test.md
+
+clean-run:  ## remove $(SHOTS) + $(PDF) + $(MD) so RUN_NAME can rerun
+	@test -n "$(RUN_NAME)" || { echo "RUN_NAME is empty"; exit 1; }
+	rm -rf $(SHOTS) $(PDF) $(MD)
+	@echo "removed $(SHOTS) $(PDF) $(MD) (absent paths ignored)"
+
+distclean:  ## scratch: remove .venv, $(PROFILE), caches, all output/* (keeps .gitkeep)
+	rm -rf .venv $(PROFILE)
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +
+	mkdir -p output
+	find output -mindepth 1 ! -name .gitkeep -delete
+	@echo "scratch: run make setup next"

@@ -48,6 +48,10 @@ make local
 # VERIFY PASS: 5 screenshot(s) = 5 PDF page(s) = 5 Markdown section(s)
 ```
 
+To rerun it, run `make clean` first: it removes only the
+`output/test-*` files above (never a named run under
+`output/`), which the no-overwrite rule below would refuse.
+
 All run outputs live under `output/` by default:
 `output/screenshots/page-001.png`, …, `output/capture.pdf`
 and `output/capture.md`. Only the placeholder
@@ -55,8 +59,15 @@ and `output/capture.md`. Only the placeholder
 is gitignored and kept locally. Neither step overwrites:
 capture refuses a screenshots folder that already holds page
 files, and convert refuses existing PDF/Markdown unless
-`--force` is given. For another run, pick other names with
-`--out`/`--pdf`/`--md`, or move the previous outputs aside.
+`--force` is given. Cleanup is three make targets, each a
+no-op when its paths are already absent: `make clean` (only
+`output/test-*`), `make clean-run RUN_NAME=book1` (only that
+run's screenshots, PDF and Markdown — the way to redo an
+interrupted run), and `make distclean` (back to scratch:
+`.venv`, `chrome-profile/`, caches and everything in
+`output/` except `.gitkeep`; follow it with `make setup` and
+a fresh sign-in). Confirm the capture and its Chrome window
+have fully exited before cleaning — see `MEMORY.md`.
 
 A page behind a login needs a one-time manual sign-in in the
 tool's own Chrome profile (`chrome-profile/`). Current Chrome
@@ -151,13 +162,14 @@ make test        # unit tests, no browser
 make validate    # + local canary + live Kindle canary
 ```
 
-Observed: 36 passed; `make canary-local` CANARY PASS
+Observed: 45 passed; `make canary-local` CANARY PASS
 (5 = 5 = 5); live `make canary` CANARY PASS (rewound 4,
 clean stop at 3 pages from the book's end, 3 = 3 = 3). The suite covers naming/ordering, image
 tolerance, the loop's clean/cap/re-run/slow-turn behaviour
 against a fake site, page-turn/sync-dialog handling, CLI
 output defaults, canary naming/guards/rewind, converter and
-verify counts/order/no-overwrite, plus a real Tesseract read.
+verify counts/order/no-overwrite, the Makefile cleanup
+targets' exact-removal scope, plus a real Tesseract read.
 
 ## Try next
 

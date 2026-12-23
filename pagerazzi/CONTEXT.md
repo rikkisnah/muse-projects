@@ -12,6 +12,12 @@
   ([source](https://www.mosaicbrowser.com/blog/chrome-136-remote-debugging)).
   Hence the dedicated `chrome-profile/` folder and the one-time
   manual sign-in.
+- **Chrome sandbox (observed):** Playwright's
+  `launch_persistent_context` defaults to `chromium_sandbox=False`
+  (installed Playwright's API docs), which launches Chrome with
+  `--no-sandbox` and draws an "unsupported command-line flag"
+  banner. `open_browser` passes `chromium_sandbox=True`; banner
+  removal to confirm on the next live run.
 - **Kindle test target:** the Task 2 link opens Kindle Cloud
   Reader and needs the runner's own Amazon sign-in. It is only
   a convenient paginated test; the program is not
@@ -26,6 +32,21 @@
   (`make help` lists setup/test/capture/convert/run/verify/
   canary/validate). The scripts underneath are `capture.py`,
   `convert.py`, `canary.py` and `verify.py`.
+- **Cleanup (observed):** `make clean` removes only
+  `output/test-*`; `make clean-run RUN_NAME=...` removes only
+  that run's screenshots/PDF/Markdown; `make distclean`
+  returns to scratch (`.venv`, `chrome-profile/`,
+  `__pycache__`, all of `output/` except `.gitkeep`). Each
+  is a no-op when its paths are absent — unit-tested against
+  tmp-dir copies of the Makefile so real state is untouched.
+- **Make `LANG` collision (observed):** shells export
+  `LANG=en_US.UTF-8` and make imports the environment, so
+  `LANG ?= eng` silently passed the locale to `tesseract -l`;
+  tesseract accepts only installed language codes (`eng`,
+  `osd` on the build machine) and exited 1 on the first page,
+  after the PDF had been written. The Makefile now assigns
+  `LANG = eng` (plain `=` beats the environment, while
+  `make convert LANG=deu` still overrides per run).
 - **Canary (observed locally):** `make canary-local` runs the
   full capture -> PDF/Markdown -> verify pipe on
   `testpage.html` into a fresh `output/canary-<timestamp>/`

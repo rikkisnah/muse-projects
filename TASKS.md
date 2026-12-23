@@ -10,6 +10,9 @@ governing spec for that project.
 - [x] 2026-12-23: Pagerazzi capture loop: capture, convert, canary and
       Makefile (36 unit tests passing; local and live canaries passing —
       see `pagerazzi/TASKS.md`)
+- [x] 2026-12-23: Pagerazzi cleanup through make (`clean`, `clean-run`,
+      `distclean`), Chrome sandbox enabled, and Makefile `LANG` locale
+      collision fixed (45 unit tests passing)
 
 ## Next
 

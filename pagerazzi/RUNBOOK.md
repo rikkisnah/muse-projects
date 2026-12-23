@@ -29,6 +29,9 @@ make convert        screenshots -> PDF + Markdown
 make run            capture + convert
 make verify         screenshots = PDF pages = sections
 make validate       test + canary-local + canary
+make clean          remove output/test-* so make local can rerun
+make clean-run      remove one run (RUN_NAME) so it can rerun
+make distclean      scratch: .venv + profile + caches + all output/*
 ```
 
 Variables: `URL='...' RUN_NAME=run1 PAGES=5 MAX_PAGES=200
@@ -56,7 +59,9 @@ cat  output/test.md
 
 Expect `Clean stop ... 5 page(s)`, `Converted 5 page(s)` and
 `VERIFY PASS: 5 = 5 = 5`. Re-running refuses (test outputs
-exist); that's the no-overwrite rule working.
+exist); that's the no-overwrite rule working — run
+`make clean` first, which removes only `output/test-*`
+(never a named run under `output/`).
 
 ### B. One-time sign-in — only for pages behind a login
 
@@ -117,6 +122,32 @@ The current finished run: `output/screenshots/` (144 pages),
 `make verify SHOTS=output/screenshots PDF=output/capture.pdf
 MD=output/capture.md` prints `VERIFY PASS: 144 = 144 = 144`.
 
+### E. Clean up — rerun one run, or start from scratch
+
+First confirm the capture has fully exited and its Chrome
+window is closed: a terminated run once left Chrome holding
+`chrome-profile/` and still saving pages (see `MEMORY.md`).
+Then pick the smallest cleanup that fits — all three are
+no-ops when their paths are already absent:
+
+```bash
+make clean-run RUN_NAME=book1   # redo ONE run: only its
+                                # screenshots + PDF + Markdown
+make clean                      # redo `make local`: only
+                                # output/test-*
+make distclean                  # scratch: .venv,
+                                # chrome-profile/, __pycache__
+                                # and all output/* except
+                                # .gitkeep (sign-in included)
+make setup                      # after distclean only: rebuild,
+                                # then sign in again (section B)
+```
+
+Never hand-write `rm -rf` for these paths, and never use
+`git clean`/`git checkout` as cleanup: the targets above
+encode exactly what may be deleted, and a git reset would
+also discard uncommitted source changes.
+
 Direct scripts, when you need flags make doesn't expose
 (`--headless`, `--tolerance`, `--force`, ...):
 `.venv/bin/python capture.py --help` etc.
@@ -143,7 +174,10 @@ Rules:
    default Chrome profile.
 2. Everything stays under output/. If a target folder or
    file already exists, stop and ask me — never overwrite,
-   never delete, never use --force unless I say so.
+   never delete, never use --force unless I say so. When I
+   approve a redo, delete only via make clean-run
+   RUN_NAME=... (or make clean / make distclean in RUNBOOK
+   section E), never hand-written rm or git clean.
 3. Run make test first. If any test fails, stop and show me.
 4. If the page shows a sign-in screen, pause and tell me to
    sign in in the Chrome window and open the start page.
