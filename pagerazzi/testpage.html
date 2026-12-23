@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture loop test page</title>
+<style>
+  body { font-family: Georgia, serif; margin: 4rem; color: #111; }
+  h1 { font-size: 3rem; }
+  p { font-size: 1.6rem; line-height: 1.5; max-width: 40ch; }
+  .hint { color: #666; font-size: 1rem; }
+</style>
+</head>
+<body>
+<h1 id="heading"></h1>
+<p id="body"></p>
+<p class="hint">Use the Right Arrow key to turn the page.</p>
+<script>
+  const pages = [
+    "Alpha opens the test. This first page proves the loop can start.",
+    "Bravo follows. The text changes so the wait-for-change step fires.",
+    "Charlie is the middle page, handy for spot-checks of ordering.",
+    "Delta comes fourth. Nearly at the end of the known page count.",
+    "Echo ends the test. Another Right Arrow here changes nothing."
+  ];
+  let index = 0;
+  function render() {
+    document.getElementById("heading").textContent =
+      "Test page " + (index + 1) + " of " + pages.length;
+    document.getElementById("body").textContent = pages[index];
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" && index < pages.length - 1) {
+      index += 1;
+      render();
+    }
+    if (event.key === "ArrowLeft" && index > 0) {
+      index -= 1;
+      render();
+    }
+  });
+  render();
+</script>
+</body>
+</html>

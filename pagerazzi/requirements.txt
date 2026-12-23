@@ -1,0 +1,7 @@
+# Pinned versions installed and tested in .venv (see README).
+# pypdf and pytest are used by the tests only.
+playwright==1.66.1
+pillow==13.0.0
+numpy==2.5.5
+pypdf==7.4.2
+pytest==9.2.0

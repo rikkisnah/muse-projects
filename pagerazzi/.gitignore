@@ -1,0 +1,11 @@
+# Capture-loop outputs and profile: may hold copyrighted pages,
+# account names and login cookies. Never commit.
+chrome-profile/
+# All run outputs live in output/ and stay local; only the
+# placeholder is tracked so the folder exists on a fresh clone.
+output/*
+!output/.gitkeep
+# Legacy pre-output/ locations, still never commit:
+screenshots/
+capture.pdf
+capture.md

@@ -1,0 +1,3 @@
+Placeholder so output/ exists on a fresh clone. Everything else
+in here (screenshots/, capture.pdf, capture.md) is gitignored
+and kept locally only.
