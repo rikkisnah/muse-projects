@@ -201,3 +201,99 @@ Variants — swap the task line in, keep the rules:
   `make verify` for them."
 - **Validate only:** "Run `make validate` and tell me if the
   canary passes (RUNBOOK.md section C)."
+
+---
+
+## 3. Whole pipeline in one prompt — capture → file → rebuild
+
+One book end to end: this tool captures it (section 2), the
+raw PDF is filed to Google Drive and the sibling `rik-ebooks`
+repo, then that repo's `REBUILD-BOOK.md` rebuilds it into a
+typeset PDF + EPUB. Open Muse or Muse in the repo root
+(the parent of this folder), fill in the `<...>` values, paste:
+
+```text
+Read pagerazzi/TASKS.md, pagerazzi/README.md, pagerazzi/RUNBOOK.md,
+pagerazzi/CONTEXT.md, pagerazzi/MEMORY.md and
+../rik-ebooks/REBUILD-BOOK.md first. Then take one Kindle book
+from capture to a rebuilt, filed ebook with minimal input from
+me. Work through all stages without stopping for confirmation
+except where a rule below says stop or ask.
+
+URL: <Kindle read.amazon.com link, with ASIN>
+RUN_NAME: <e.g. book1>
+
+Stage 1 — capture (I run these; give me exact commands and wait
+for my pasted output):
+- make init-profile first if needed: I sign in and open the
+  book at its first page. Then make run with MAX_PAGES safely
+  above the book's length: screenshots run about 1.45x the
+  printed page count shown in the reader footer (when unsure,
+  600), so the run ends in a clean stop, not the safety cap.
+  Then make verify.
+- Require "Clean stop (end reached)" and VERIFY PASS. If it
+  cap-stops instead, complete it yourself: capture the
+  remainder as <RUN_NAME>-part2 from where the book now sits,
+  check the seam image-to-image against part 1's last
+  screenshot (the sentence must carry straight over — no
+  duplicate, no gap), merge renumbered into
+  <RUN_NAME>-full-screenshots, convert, verify. During any
+  long capture you run, report status + ETA every 5 minutes
+  (about 10 s/page on Kindle).
+
+Stage 2 — file the raw capture:
+- Identify title, authors and ASIN from the Markdown's first
+  pages. slug = kebab-case title, plus a short subtitle slug
+  when the book has a subtitle, matching the books already in
+  ../rik-ebooks.
+- Copy the PDF into Google Drive `My Drive/rik-ebooks/` as
+  <slug>.pdf through the local sync folder
+  (~/Library/CloudStorage/GoogleDrive-*/My Drive/rik-ebooks/).
+  Never overwrite an existing file. Prove the upload: sha256
+  of the Drive file equals the local PDF, then wait for the
+  Drive item id (xattr -p 'com.google.drivefs.item-id#S'
+  <file>) and form https://drive.google.com/file/d/<id>/view.
+- In ../rik-ebooks create <folder>/ (folder = slug without
+  any subtitle part) holding <slug>.md (this capture's
+  Markdown) and a README.md, and add the book to
+  ../rik-ebooks/README.md — copy the exact form of the
+  existing entries. Commit there as "Add <Title> ebook".
+  Do not push.
+
+Stage 3 — rebuild into a proper PDF + EPUB:
+- Execute ../rik-ebooks/REBUILD-BOOK.md for <slug>.pdf end
+  to end: fetch into <folder>/source/ with the sha256 check,
+  book.json modelled on the finished books, ocr / layout /
+  assemble / build, the structure checks, subagent
+  proofreading of code and prose, the dropped-word hunt,
+  and the final build checks.
+- Deliver <slug>.pdf and <slug>.epub to Drive
+  `My Drive/rik-ebooks/rebuilt/` — never next to the raw
+  scan, never overwriting — and wait for both item ids.
+- Commit the rebuild files in ../rik-ebooks (book.json,
+  corrections/, README changes) as "Rebuild <Title>".
+  Do not push.
+
+Rules, all stages:
+- My own purchased books, private use only. Never print book
+  text, account names or cookies back to me; report counts,
+  paths, hashes and links only.
+- Nothing overwrites: a new RUN_NAME per capture, and an
+  existing Drive or repo target means stop and ask me.
+  Delete only via make clean-run / clean / distclean, only
+  with my approval.
+- Visible Chrome on the dedicated chrome-profile/ only. If a
+  sign-in screen appears, pause and tell me; never ask me
+  for passwords.
+- Steps that launch Chrome or write outside this repo (the
+  Drive sync folder, ../rik-ebooks) may raise approval
+  prompts in this harness; that is expected — proceed once
+  I approve.
+- Finish with one report: per stage the verdict (how the
+  capture stopped + page counts, VERIFY PASS, sha256 match,
+  rebuild checks), the raw and rebuilt Drive links, the
+  local paths, the commit hashes, and anything not checked.
+```
+
+Each stage also runs alone: stage 1 is the section 2 prompt,
+stage 3 is `../rik-ebooks/REBUILD-BOOK.md` itself.
