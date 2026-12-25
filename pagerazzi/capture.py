@@ -17,7 +17,8 @@ import sys
 from playwright.sync_api import Error as PlaywrightError
 
 from captureloop.browser import init_profile, open_browser
-from captureloop.loop import CaptureConfig, OutputNotEmptyError, run_capture
+from captureloop.loop import (CaptureConfig, OutputNotEmptyError,
+                              rewind_to_start, run_capture)
 
 
 def build_parser():
@@ -39,6 +40,9 @@ def build_parser():
     parser.add_argument("--init-profile", action="store_true",
                         help="open the URL for a one-time manual sign-in, "
                              "then exit without capturing")
+    parser.add_argument("--rewind", action="store_true",
+                        help="turn back to the start of the book before "
+                             "capturing")
     return parser
 
 
@@ -57,6 +61,11 @@ def main(argv=None):
         with open_browser(profile_dir=args.profile,
                           headless=args.headless) as session:
             session.goto(args.url)
+            if args.rewind:
+                moved = rewind_to_start(
+                    take_screenshot=session.screenshot,
+                    turn_back=session.turn_back, config=config)
+                print(f"Rewound {moved} page(s) to the start.")
             result = run_capture(take_screenshot=session.screenshot,
                                  turn_page=session.turn,
                                  out_dir=args.out, config=config)
@@ -73,6 +82,12 @@ def main(argv=None):
     else:
         print(f"Cap stop ({args.max_pages}-page safety cap; more content "
               f"may remain): {result.pages_saved} page(s) saved to {args.out}/")
+    if result.stats and result.pages_saved:
+        elapsed = result.stats.get("elapsed", 0.0)
+        print(f"Timing: {elapsed:.1f}s for {result.pages_saved} page(s) "
+              f"({elapsed / result.pages_saved:.2f} s/page, "
+              f"{result.stats.get('turns', 0)} turns, "
+              f"{result.stats.get('polls', 0)} polls)")
     return 0
 
 

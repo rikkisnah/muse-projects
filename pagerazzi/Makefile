@@ -26,9 +26,10 @@ MAX_PAGES ?= 200
 # environment; `make convert LANG=deu` still overrides.
 LANG      = eng
 PROFILE   ?= chrome-profile
+BOOK_FLAGS ?=
 
 .PHONY: help setup test init-profile capture convert run verify \
-        canary canary-local local validate clean clean-run distclean
+        canary canary-local local validate clean clean-run distclean book
 
 help:  ## list targets (default)
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | \
@@ -58,6 +59,9 @@ convert:  ## $(SHOTS) -> $(PDF) + $(MD)
 	$(PY) convert.py --in $(SHOTS) --pdf $(PDF) --md $(MD) --lang $(LANG)
 
 run: capture convert  ## full run: capture + convert
+
+book:  ## one-stop: $(URL) -> rebuilt PDF+EPUB in Drive (BOOK_FLAGS=...)
+	$(PY) book.py "$(URL)" --profile $(PROFILE) $(BOOK_FLAGS)
 
 verify:  ## screenshots = PDF pages = Markdown sections
 	$(PY) verify.py --in $(SHOTS) --pdf $(PDF) --md $(MD)

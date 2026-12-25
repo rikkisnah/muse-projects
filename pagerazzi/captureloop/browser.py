@@ -30,7 +30,11 @@ class BrowserSession:
         # on sites that do not show one.
         pageturn.dismiss_sync_dialog(self.page)
 
+    def dismiss_dialogs(self, timeout_ms=5000):
+        return pageturn.dismiss_sync_dialog(self.page, timeout_ms=timeout_ms)
+
     def screenshot(self):
+        pageturn.dismiss_if_present(self.page)
         # Visible viewport only (Playwright default is full_page=False).
         return self.page.screenshot()
 

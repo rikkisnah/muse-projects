@@ -37,6 +37,27 @@ def dismiss_sync_dialog(page, *, timeout_ms=5000):
     return True
 
 
+def dismiss_if_present(page):
+    """Dismiss the sync dialog only if it is already visible.
+
+    Cheap enough to call before every screenshot: rewinding to
+    the start makes Kindle show the dialog again mid-capture,
+    where it silently blocks every page turn.
+    """
+    try:
+        button = page.get_by_role("button", name="No", exact=True)
+        if not button.is_visible():
+            return False
+        button.click()
+        try:
+            button.wait_for(state="hidden", timeout=2000)
+        except Exception:  # noqa: BLE001 - clicked; fade wait best effort
+            pass
+        return True
+    except Exception:  # noqa: BLE001 - sites without the dialog
+        return False
+
+
 def turn_page(page):
     """Advance the Playwright page by one page."""
     page.keyboard.press("ArrowRight")
