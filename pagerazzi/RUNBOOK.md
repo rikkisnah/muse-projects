@@ -265,7 +265,10 @@ Stage 3 — rebuild into a proper PDF + EPUB:
   to end: fetch into <folder>/source/ with the sha256 check,
   book.json modelled on the finished books, ocr / layout /
   assemble / build, the structure checks, subagent
-  proofreading of code and prose, the dropped-word hunt,
+  proofreading of code and prose rendered as contact sheets
+  (about 25 flagged blocks per sheet image — never one image
+  per block; on a 500-page book that is the difference
+  between minutes and hours), the dropped-word hunt,
   and the final build checks.
 - Deliver <slug>.pdf and <slug>.epub to Drive
   `My Drive/rik-ebooks/rebuilt/` — never next to the raw
