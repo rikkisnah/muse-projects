@@ -154,12 +154,43 @@ def merge_segments(seg_dirs, out_dir):
     return merged
 
 
+def _verify_and_mark_capture(state, work, shots, total, started):
+    verified = verify_conversion(shots_dir=shots,
+                                 pdf_path=work / "capture.pdf",
+                                 md_path=work / "capture.md")
+    samples = []
+    for line in (work / "capture.md").read_text().splitlines():
+        f = parse_footer(line)
+        if f:
+            samples.append(f)
+    issues = check_locations(samples)
+    fatal = [i for i in issues if not i.startswith("gap:")]
+    for issue in issues:
+        print(f"[capture] completeness: {issue}")
+    if fatal:
+        raise SystemExit(f"capture incomplete: {fatal}")
+    total = total or next((s.total for s in reversed(samples)
+                           if s.kind == "page"), None)
+    state.mark("capture", pages=verified.screenshots, total=total,
+               seconds=round(time.monotonic() - started))
+    print(f"[capture] VERIFY PASS {verified.screenshots} pages, "
+          f"{time.monotonic() - started:.0f}s")
+
+
 def stage_capture(args, state, work):
     if state.done("capture"):
         print("[capture] already done, skipping")
         return
     shots = work / "shots"
     if shots.exists() and find_pages(shots):
+        # A prior run finished capturing but failed a late check:
+        # converted files next to the shots prove it. Re-verify
+        # instead of capturing the whole book again.
+        if (work / "capture.md").exists() and (work / "capture.pdf").exists():
+            print("[capture] reusing captured screenshots, re-verifying")
+            _verify_and_mark_capture(state, work, shots, None,
+                                     time.monotonic())
+            return
         raise SystemExit(f"{shots} already has screenshots but capture is "
                          "not marked done; move it aside or pick --run-name")
     config = CaptureConfig()
@@ -208,24 +239,7 @@ def stage_capture(args, state, work):
     merge_segments(seg_dirs, shots)
     convert_all(in_dir=shots, out_pdf=work / "capture.pdf",
                 out_md=work / "capture.md", force=True)
-    verified = verify_conversion(shots_dir=shots,
-                                   pdf_path=work / "capture.pdf",
-                                   md_path=work / "capture.md")
-    samples = []
-    for line in (work / "capture.md").read_text().splitlines():
-        f = parse_footer(line)
-        if f:
-            samples.append(f)
-    issues = check_locations(samples)
-    fatal = [i for i in issues if not i.startswith("gap:")]
-    for issue in issues:
-        print(f"[capture] completeness: {issue}")
-    if fatal:
-        raise SystemExit(f"capture incomplete: {fatal}")
-    state.mark("capture", pages=verified.screenshots, total=total,
-               seconds=round(time.monotonic() - started))
-    print(f"[capture] VERIFY PASS {verified.screenshots} pages, "
-          f"{time.monotonic() - started:.0f}s")
+    _verify_and_mark_capture(state, work, shots, total, started)
 
 
 _SKIP_WORDS = ("kindle", "copyright", "contents", "published", "isbn",

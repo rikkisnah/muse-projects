@@ -51,6 +51,16 @@ def _fraction(footer):
     return footer.current / footer.total if footer.total else 0.0
 
 
+def _start_fraction(footer):
+    # Printed percent counts all front matter, so the first printed
+    # page (1 of N) can legitimately show ~4%. Near zero in either
+    # measure proves the beginning.
+    frac = footer.current / footer.total if footer.total else 0.0
+    if footer.percent is not None:
+        frac = min(frac, footer.percent / 100.0)
+    return frac
+
+
 def check_locations(samples):
     """Return completeness issues for footers in capture order.
 
@@ -67,11 +77,21 @@ def check_locations(samples):
     samples = [s for s in samples if s.percent is None or
                abs(s.current - s.percent / 100.0 * s.total)
                <= max(40, 0.04 * s.total)]
+    # Front matter can carry the other footer kind (Location 1-2 on
+    # the cover screens, then Page 1 of N): judge completeness on the
+    # dominant series only, or its counters fake a decrease.
+    by_series = {}
+    for s in samples:
+        by_series.setdefault((s.kind, s.total), []).append(s)
+    if by_series:
+        key = max(by_series,
+                  key=lambda k: (len(by_series[k]), k[0] == "page"))
+        samples = by_series[key]
     if not samples:
         return ["no footer locations read"]
     issues = []
     first, last = samples[0], samples[-1]
-    if _fraction(first) > 0.02:
+    if _start_fraction(first) > 0.02:
         issues.append(
             f"does not start at the beginning (first footer "
             f"{first.current} of {first.total})")
@@ -87,7 +107,10 @@ def check_locations(samples):
     # printed pages must reach the last page (or the one before
     # it, which the same viewport still shows).
     if last.kind == "page":
-        complete = last.current >= last.total - 1
+        # The final viewport can start 2 pages shy of the total when
+        # trailing blanks never render; Kindle's own 100% is then the
+        # end proof.
+        complete = last.current >= last.total - 1 or _fraction(last) >= 1.0
     else:
         complete = _fraction(last) >= 0.97
     if not complete:

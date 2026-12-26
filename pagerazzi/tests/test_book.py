@@ -1,9 +1,12 @@
 import io
+from types import SimpleNamespace
 
+import pytest
 from PIL import Image
 
+import book
 from book import (derive_metadata, detect_skip, merge_segments,
-                  parse_asin, slugify)
+                  parse_asin, slugify, stage_capture)
 
 
 def png(rgb):
@@ -58,6 +61,39 @@ def test_derive_metadata_from_front_pages():
     title, author = derive_metadata(md)
     assert title == "Secrets of Mental Math"
     assert author and "Arthur Benjamin" in author
+
+
+class FakeState:
+    def __init__(self):
+        self.marked = {}
+
+    def done(self, stage):
+        return False
+
+    def mark(self, stage, **kw):
+        self.marked[stage] = kw
+
+
+def test_capture_reuses_finished_shots(tmp_path, monkeypatch):
+    # A run that captured everything but failed the late completeness
+    # gate leaves shots + converted files: re-verify, don't recapture.
+    work = tmp_path
+    save(work / "shots", 1, png((255, 255, 255)))
+    (work / "capture.md").write_text(
+        "Page 1 of 2 • 0%\nPage 2 of 2 • 100%\n")
+    (work / "capture.pdf").write_bytes(b"%PDF-fake")
+    monkeypatch.setattr(book, "verify_conversion",
+                        lambda **kw: SimpleNamespace(screenshots=1))
+    state = FakeState()
+    stage_capture(SimpleNamespace(yes=True), state, work)
+    assert state.marked["capture"]["pages"] == 1
+    assert state.marked["capture"]["total"] == 2
+
+
+def test_capture_rejects_unconverted_shots(tmp_path):
+    save(tmp_path / "shots", 1, png((255, 255, 255)))
+    with pytest.raises(SystemExit):
+        stage_capture(SimpleNamespace(yes=True), FakeState(), tmp_path)
 
 
 def test_merge_segments_drops_overlap(tmp_path):
